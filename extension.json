@@ -1,0 +1,21 @@
+{
+    "name": "laveroadmin/mail-log",
+    "title": {"en": "Mail Log", "ru": "Журнал писем"},
+    "description": {"en": "Log and preview outgoing Laravel emails with sensitive token redaction.", "ru": "Журнал и предпросмотр исходящих писем Laravel с маскированием токенов."},
+    "category": "tools",
+    "icon": "icon-envelope",
+    "version": "1.0.0",
+    "author": {"name": "Aleksandr Kireev", "email": "hello@bespredel.name", "url": "https://bespredel.name"},
+    "github": "https://github.com/LaveroAdmin/mail-log",
+    "setup": {
+        "commands": [
+            {"cmd": "php artisan migrate", "desc": {"en": "Create mail_logs table", "ru": "Создание таблицы mail_logs"}},
+            {"cmd": "php artisan admin:import mail-log", "desc": {"en": "Import Mail Log menu and permissions", "ru": "Импорт меню и прав доступа"}}
+        ],
+        "config": {"file": "config/admin.php", "code": "'mail-log' => [\n    'enable' => true,\n],"},
+        "requirements": {"en": ["PHP >= 8.1"], "ru": ["PHP >= 8.1"]},
+        "notes": {"en": ["Automatically listens to Illuminate\\Mail\\Events\\MessageSent."], "ru": ["Автоматически перехватывает Illuminate\\Mail\\Events\\MessageSent."]}
+    },
+    "key": "mail-log",
+    "compatibility": {"php": ">=8.1", "laravel": "^10.0 || ^11.0 || ^12.0 || ^13.0", "admin": "^1.0", "extensions": ["pdo"]}
+}
