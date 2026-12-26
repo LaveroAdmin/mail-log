@@ -45,7 +45,9 @@ class MailLogController extends AdminController
         $show->field('status');
         $show->field('created_at');
         $show->field('body', trans('lavero-admin-mail-log::mail-log.body'))->unescape()->as(function ($body) {
-            return '<div class="border rounded p-3 bg-white">' . $body . '</div>';
+            $safeSrcdoc = e((string) $body);
+
+            return '<iframe sandbox="" srcdoc="' . $safeSrcdoc . '" style="width:100%;min-height:480px;border:1px solid #dee2e6;border-radius:6px;background:#fff;" referrerpolicy="no-referrer"></iframe>';
         });
 
         return $show;

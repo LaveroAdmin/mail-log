@@ -9,6 +9,13 @@ use Illuminate\Support\ServiceProvider;
 
 class MailLogServiceProvider extends ServiceProvider
 {
+    /**
+     * Request-scoped cache for mail_logs table existence.
+     *
+     * @var array<string, bool>
+     */
+    protected static array $tableExistsCache = [];
+
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
@@ -18,8 +25,11 @@ class MailLogServiceProvider extends ServiceProvider
         Event::listen(MessageSent::class, function (MessageSent $event) {
             try {
                 $model = new MailLogModel();
-                $conn = $model->getConnectionName();
-                if (!Schema::connection($conn)->hasTable('mail_logs')) {
+                $conn = (string) ($model->getConnectionName() ?: config('database.default'));
+                if (!isset(static::$tableExistsCache[$conn])) {
+                    static::$tableExistsCache[$conn] = Schema::connection($conn)->hasTable('mail_logs');
+                }
+                if (!static::$tableExistsCache[$conn]) {
                     return;
                 }
 
@@ -28,13 +38,17 @@ class MailLogServiceProvider extends ServiceProvider
                 $from = implode(', ', array_map(fn ($a) => $a->getAddress(), $msg->getFrom()));
                 $body = (string) ($msg->getHtmlBody() ?: $msg->getTextBody() ?: '');
 
-                // Redact reset/auth tokens in URLs
-                $body = preg_replace('/([?&](?:token|password|secret|code)=)[^&\s"\'<>]+/i', '$1[REDACTED]', $body) ?? $body;
+                if (class_exists(\LaveroAdmin\Admin\Support\SensitiveDataRedactor::class)) {
+                    $body = \LaveroAdmin\Admin\Support\SensitiveDataRedactor::redactString($body);
+                } else {
+                    $body = preg_replace('/([?&](?:token|password|secret|code|signature)=)[^&\s"\'<>]+/i', '$1[REDACTED]', $body) ?? $body;
+                    $body = preg_replace('#(/reset-password/)[A-Za-z0-9_-]{16,}#i', '$1[REDACTED]', $body) ?? $body;
+                }
 
                 MailLogModel::create([
-                    'to'      => substr($to, 0, 255),
-                    'from'    => substr($from, 0, 255),
-                    'subject' => substr((string) $msg->getSubject(), 0, 255),
+                    'to'      => mb_substr($to, 0, 255),
+                    'from'    => mb_substr($from, 0, 255),
+                    'subject' => mb_substr((string) $msg->getSubject(), 0, 255),
                     'body'    => $body,
                     'status'  => 'sent',
                 ]);
