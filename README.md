@@ -22,6 +22,16 @@ php artisan admin:import mail-log
 - Redacts sensitive tokens and password-reset secrets before storing previews
 - Full English and Russian localization
 
+## Publishing
+
+Publish extension resources safely for customization:
+
+```bash
+php artisan admin:publish mail-log
+php artisan vendor:publish --tag=lavero-admin-mail-log-lang
+php artisan vendor:publish --tag=lavero-admin-mail-log-migrations
+```
+
 ## License
 
 The MIT License (MIT). See [LICENSE](LICENSE).
